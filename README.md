@@ -2,8 +2,16 @@
 
 An interactive web app for 2D stress analysis and strain-gauge rosette reduction: Mohr's circle, principal stresses, the rotated element, rectangular and delta rosettes, validation against hand calculations, and a dark-field polariscope view that tints the element with the photoelastic fringe colour for its stress.
 
-**Live app:** https://danny3929.github.io/polariscope/
-**Source:** https://github.com/Danny3929/polariscope
+| | |
+|---|---|
+| **Unit** | EMT 5203 Experimental Stress Analysis |
+| **Assignment** | Practical Exercise: 2D stress and strain rosette analyser |
+| **Name** | ELLIS IKUNDO |
+| **Reg. number** | E022-01-1285/2022 |
+| **Date** | 22 December 2026 |
+
+**Live app:** https://elkushro.github.io/polariscope/
+**Source:** https://github.com/elkushro/polariscope
 
 No build step, no dependencies. Plain HTML, CSS and ES modules.
 

@@ -1,17 +1,18 @@
 /* Polariscope: dark-field workbench. Tokens first, see DESIGN.md. */
 :root {
   /* colour */
-  --field: #0d0f14;        /* the dark field of a polariscope */
-  --surface: #151922;
-  --surface-2: #1c2130;
-  --hair: #2a3040;
-  --ink: #e9ebf1;
-  --ink-2: #9aa3b5;
-  --accent: #8e9bff;       /* actions only */
-  --accent-ink: #0d0f14;
-  --sigma: #ff9f7a;        /* normal stress / principal points */
-  --tau: #5fd4c6;          /* shear */
-  --eps2: #8ec5ff;         /* second principal direction */
+  --field: #0a1020;        /* the dark field of a polariscope, deep navy */
+  --surface: #111a2e;
+  --surface-2: #1a2540;
+  --hair: #26334f;
+  --ink: #eaf0fa;
+  --ink-2: #9dabc4;
+  --accent: #4c9bff;       /* blue: actions and focus only */
+  --accent-ink: #0a1020;
+  --orange: #ff8a3d;       /* brand orange */
+  --sigma: #ff8a3d;        /* normal stress / principal points (orange) */
+  --tau: #6cb8ff;          /* shear (blue) */
+  --eps2: #a8d1ff;         /* second principal direction (pale blue) */
   --danger: #ff7a85;
   --ok: #7be0a5;
 
@@ -53,15 +54,44 @@ kbd {
   backdrop-filter: blur(12px); border-bottom: 1px solid var(--hair);
 }
 .brand { display: flex; align-items: center; gap: var(--s2); font-weight: 600; letter-spacing: -0.01em; }
-.logo { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.6; }
-.logo circle:last-child { fill: var(--ink); stroke: none; }
+.logo { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.logo circle:last-child { fill: var(--orange); stroke: none; }
+/* orange-to-blue hairline under the bar */
+.bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: linear-gradient(90deg, var(--orange), var(--accent));
+}
+
+/* Kenya flag, top-right corner */
+.flag { display: block; width: 33px; height: 22px; border-radius: 3px; flex: none;
+  box-shadow: 0 0 0 1px #ffffff22; }
+
+/* ---------- identity band: unit, student, date ---------- */
+.ident {
+  max-width: 1480px; width: 100%; margin: 0 auto; padding: var(--s5) var(--s5) 0;
+  display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3) var(--s6);
+}
+.ident .eyebrow {
+  margin: 0; font: 500 var(--t-xs) var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange);
+}
+.ident .title { margin: var(--s1) 0 0; font-size: var(--t-lg); font-weight: 600; letter-spacing: -0.015em; }
+.ident dl { margin: 0; display: grid; grid-template-columns: repeat(3, auto); gap: var(--s1) var(--s5); }
+.ident dt { font-size: var(--t-xs); color: var(--ink-2); }
+.ident dd { margin: 0; font: 500 var(--t-sm) var(--mono); font-variant-numeric: tabular-nums; grid-row: 2; }
+.ident dd.who { color: var(--ink); font-family: var(--sans); font-weight: 600; letter-spacing: 0.02em; }
+@media (max-width: 760px) {
+  .ident { padding: var(--s4) var(--s4) 0; }
+  .ident dl { grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); width: 100%; align-items: baseline; }
+  .ident dt, .ident dd { grid-row: auto; }
+  .ident dd { text-align: right; }
+}
 .modes { display: flex; gap: 2px; padding: 3px; background: var(--surface); border-radius: var(--r-md); margin-left: var(--s4); }
 .modes button {
   border: 0; background: none; cursor: pointer; min-height: 36px;
   padding: 0 var(--s3); border-radius: var(--r-sm); color: var(--ink-2);
   display: flex; align-items: center; gap: var(--s2);
 }
-.modes button[aria-selected=true] { background: var(--surface-2); color: var(--ink); }
+.modes button[aria-selected=true] { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 -2px 0 var(--orange); }
 .actions { margin-left: auto; display: flex; gap: var(--s2); }
 .ghost {
   min-height: 36px; padding: 0 var(--s3); cursor: pointer;
