@@ -317,7 +317,7 @@ function toggleHelp(force) {
 $('helpBtn').addEventListener('click', () => toggleHelp());
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.matches('input') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.matches?.('input') || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
   if (k === '1') setMode('stress');
   else if (k === '2') setMode('rosette');
