@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polariscope · plane stress workbench</title>
+  <meta name="description" content="Mohr's circle, principal stresses and strain-gauge rosettes, with a live photoelastic fringe view.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><circle cx="17" cy="9" r="1.6"/></svg>
+      <span>Polariscope</span>
+    </div>
+    <div class="modes" role="tablist" aria-label="Mode">
+      <button role="tab" id="mode-stress" data-mode="stress" aria-selected="true">Stress <kbd>1</kbd></button>
+      <button role="tab" id="mode-rosette" data-mode="rosette" aria-selected="false">Rosette <kbd>2</kbd></button>
+      <button role="tab" id="mode-brief" data-mode="brief" aria-selected="false">Brief <kbd>3</kbd></button>
+    </div>
+    <div class="actions">
+      <button class="ghost" id="copyLink" title="Copy a link to this exact state (L)">Copy link</button>
+      <button class="ghost" id="copyJson" title="Copy inputs and results as JSON (J)">Copy JSON</button>
+      <button class="ghost icon" id="helpBtn" aria-expanded="false" aria-controls="help" title="Keyboard shortcuts (?)">?</button>
+    </div>
+  </header>
+
+  <aside id="help" class="help" hidden>
+    <h2>Shortcuts</h2>
+    <dl>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Stress, rosette or brief (the assignment view)</dd>
+      <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Rotate the plane by 1° (hold Shift for 5°)</dd>
+      <dt><kbd>L</kbd></dt><dd>Copy a link to this state</dd>
+      <dt><kbd>J</kbd></dt><dd>Copy inputs and results as JSON</dd>
+      <dt><kbd>?</kbd></dt><dd>Show or hide this list</dd>
+    </dl>
+    <p>Everything you type is kept in the URL, so a copied link reopens the same state.</p>
+  </aside>
+
+  <main class="bench">
+    <!-- inputs -->
+    <section class="rail" aria-label="Inputs">
+      <div data-show="stress">
+        <h1 class="lede">Stress at a point</h1>
+        <div class="field"><label for="sx">σ<sub>x</sub></label><input id="sx" type="number" step="any" value="80"><span class="u">MPa</span></div>
+        <div class="field"><label for="sy">σ<sub>y</sub></label><input id="sy" type="number" step="any" value="-40"><span class="u">MPa</span></div>
+        <div class="field"><label for="txy">τ<sub>xy</sub></label><input id="txy" type="number" step="any" value="25"><span class="u">MPa</span></div>
+        <div class="field"><label for="theta">θ</label><input id="theta" type="number" step="any" value="30"><span class="u">deg</span></div>
+        <input id="thetaSlider" type="range" min="-90" max="90" step="0.5" value="30" aria-label="Plane angle θ">
+        <p class="note">Drag the white dot on the circle, or use <kbd>[</kbd> <kbd>]</kbd>.</p>
+        <div class="chips" aria-label="Load a case">
+          <button data-preset="S1">General</button><button data-preset="S2">Pure shear</button><button data-preset="S3">Uniaxial</button>
+        </div>
+        <p id="stressErr" class="err" role="alert"></p>
+      </div>
+
+      <div data-show="rosette" hidden>
+        <h1 class="lede">Strain-gauge rosette</h1>
+        <div class="seg" role="radiogroup" aria-label="Rosette layout">
+          <label><input type="radio" name="rtype" value="rect" checked><span>0 / 45 / 90°</span></label>
+          <label><input type="radio" name="rtype" value="delta"><span>0 / 60 / 120°</span></label>
+        </div>
+        <div class="field"><label for="ea">ε<sub>a</sub> <small id="la">0°</small></label><input id="ea" type="number" step="any" value="600"><span class="u">µε</span></div>
+        <div class="field"><label for="eb">ε<sub>b</sub> <small id="lb">45°</small></label><input id="eb" type="number" step="any" value="500"><span class="u">µε</span></div>
+        <div class="field"><label for="ec">ε<sub>c</sub> <small id="lc">90°</small></label><input id="ec" type="number" step="any" value="-200"><span class="u">µε</span></div>
+        <div class="field"><label for="E">E</label><input id="E" type="number" step="any" value="200"><span class="u">GPa</span></div>
+        <div class="field"><label for="nu">ν</label><input id="nu" type="number" step="any" value="0.3"><span class="u"></span></div>
+        <div class="chips" aria-label="Load a case">
+          <button data-rpreset="R1">Steel, rectangular</button><button data-rpreset="R2">Aluminium, delta</button>
+        </div>
+        <p id="rosErr" class="err" role="alert"></p>
+      </div>
+
+      <details class="pol">
+        <summary>Polariscope model</summary>
+        <p class="note">Fringe order N = (σ<sub>1</sub> − σ<sub>2</sub>)·t / f<sub>σ</sub>, white light, dark field.</p>
+        <div class="field"><label for="tm">t</label><input id="tm" type="number" step="any" value="5"><span class="u">mm</span></div>
+        <div class="field"><label for="fs">f<sub>σ</sub></label><input id="fs" type="number" step="any" value="250"><span class="u">N/mm</span></div>
+      </details>
+    </section>
+
+    <!-- main figure -->
+    <section class="stage" aria-label="Mohr's circle">
+      <svg id="mohr" viewBox="0 0 560 480" role="img" aria-label="Mohr's circle"></svg>
+      <p class="cap" id="mohrCap">σ to the right, τ positive downward, so the point turns 2θ the same way the element turns θ.</p>
+    </section>
+
+    <!-- side: element + numbers -->
+    <section class="side" aria-label="Element and results">
+      <figure class="scope">
+        <svg id="element" viewBox="0 0 360 360" role="img" aria-label="Element in the polariscope"></svg>
+        <figcaption id="fringe"></figcaption>
+      </figure>
+      <dl class="read" id="read"></dl>
+    </section>
+  </main>
+
+  <section id="brief" class="brief" aria-label="Assignment brief and validation" hidden>
+    <p class="kicker">Extra · the assignment view</p>
+    <h1 class="lede">The brief, and the proof</h1>
+    <p class="intro">This bench started as a university exercise: EMT 5203 Experimental Stress Analysis asked for an interactive web app for 2D stress and strain rosette analysis, checked against independent hand calculations. Here is what it asked for, where each part lives, and the checks run live in your browser.</p>
+
+    <div class="reqs">
+      <article><h2>2D stress analysis</h2><p>σ<sub>x</sub>, σ<sub>y</sub>, τ<sub>xy</sub> and a plane angle in; principal stresses and directions, τ<sub>max</sub>, and the stresses on the chosen plane out. Mohr's circle and a rotated element.</p><button class="link" data-go="stress">Open Stress <kbd>1</kbd></button></article>
+      <article><h2>Strain rosette</h2><p>Rectangular 0/45/90° and delta 0/60/120°. Three strains, E and ν in; ε<sub>x</sub>, ε<sub>y</sub>, γ<sub>xy</sub>, principal strains and directions, and principal stresses (plane stress) out.</p><button class="link" data-go="rosette">Open Rosette <kbd>2</kbd></button></article>
+      <article><h2>Sign conventions</h2><p>Tension positive. Angles counter-clockwise from x. τ<sub>xy</sub> positive on the +x face in +y. On Mohr's circle τ is plotted positive downward, so the point turns 2θ the same way the element turns θ. γ is engineering shear strain.</p></article>
+      <article><h2>Validation</h2><p>Three stress cases and one case per rosette type, each worked by hand first. The tables below feed the same inputs through the app's code and compare, tolerance ±0.05.</p></article>
+    </div>
+
+    <div id="valOut"></div>
+  </section>
+
+  <footer class="foot">
+    <span>Plane stress, isotropic, linear elastic. Tension positive, angles counter-clockwise from x.</span>
+    <button id="selfcheck" class="check" data-go="brief" title="Open the validation tables (3)"></button>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
