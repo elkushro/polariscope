@@ -2,6 +2,8 @@
 
 A plane-stress workbench in the browser: Mohr's circle, principal stresses, strain-gauge rosettes, and a dark-field polariscope view that tints the element with the photoelastic fringe colour for its stress.
 
+**Live:** https://danny3929.github.io/polariscope/
+
 No build step, no dependencies. Plain ES modules.
 
 ```
@@ -35,3 +37,7 @@ tests/            Node test runner
 ## Conventions
 
 Tension positive. τxy positive when it acts in +y on the +x face. Angles counter-clockwise from x, in degrees. Mohr's circle plots τ (or γ/2) positive downward, so the point turns 2θ in the same sense as the element. Gauge a lies on the x-axis.
+
+## Brief view (key 3)
+
+An extra view tells the story of where this started: the EMT 5203 Experimental Stress Analysis exercise. It lists what the brief asked for, the sign conventions, and runs the hand-worked validation cases live in the browser (37 values, tolerance ±0.05). **Load on the bench** opens any case in Stress or Rosette mode.
