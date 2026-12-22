@@ -19,7 +19,7 @@
     <div class="modes" role="tablist" aria-label="Mode">
       <button role="tab" id="mode-stress" data-mode="stress" aria-selected="true">Stress <kbd>1</kbd></button>
       <button role="tab" id="mode-rosette" data-mode="rosette" aria-selected="false">Rosette <kbd>2</kbd></button>
-      <button role="tab" id="mode-brief" data-mode="brief" aria-selected="false">Brief <kbd>3</kbd></button>
+      <button role="tab" id="mode-validation" data-mode="validation" aria-selected="false">Validation <kbd>3</kbd></button>
     </div>
     <div class="actions">
       <button class="ghost" id="copyLink" title="Copy a link to this exact state (L)">Copy link</button>
@@ -31,7 +31,7 @@
   <aside id="help" class="help" hidden>
     <h2>Shortcuts</h2>
     <dl>
-      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Stress, rosette or brief (the assignment view)</dd>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Stress, rosette or validation</dd>
       <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Rotate the plane by 1° (hold Shift for 5°)</dd>
       <dt><kbd>L</kbd></dt><dd>Copy a link to this state</dd>
       <dt><kbd>J</kbd></dt><dd>Copy inputs and results as JSON</dd>
@@ -94,28 +94,20 @@
         <svg id="element" viewBox="0 0 360 360" role="img" aria-label="Element in the polariscope"></svg>
         <figcaption id="fringe"></figcaption>
       </figure>
+      <p class="cap" id="elCap"></p>
       <dl class="read" id="read"></dl>
     </section>
   </main>
 
-  <section id="brief" class="brief" aria-label="Assignment brief and validation" hidden>
-    <p class="kicker">Extra · the assignment view</p>
-    <h1 class="lede">The brief, and the proof</h1>
-    <p class="intro">This bench started as a university exercise: EMT 5203 Experimental Stress Analysis asked for an interactive web app for 2D stress and strain rosette analysis, checked against independent hand calculations. Here is what it asked for, where each part lives, and the checks run live in your browser.</p>
-
-    <div class="reqs">
-      <article><h2>2D stress analysis</h2><p>σ<sub>x</sub>, σ<sub>y</sub>, τ<sub>xy</sub> and a plane angle in; principal stresses and directions, τ<sub>max</sub>, and the stresses on the chosen plane out. Mohr's circle and a rotated element.</p><button class="link" data-go="stress">Open Stress <kbd>1</kbd></button></article>
-      <article><h2>Strain rosette</h2><p>Rectangular 0/45/90° and delta 0/60/120°. Three strains, E and ν in; ε<sub>x</sub>, ε<sub>y</sub>, γ<sub>xy</sub>, principal strains and directions, and principal stresses (plane stress) out.</p><button class="link" data-go="rosette">Open Rosette <kbd>2</kbd></button></article>
-      <article><h2>Sign conventions</h2><p>Tension positive. Angles counter-clockwise from x. τ<sub>xy</sub> positive on the +x face in +y. On Mohr's circle τ is plotted positive downward, so the point turns 2θ the same way the element turns θ. γ is engineering shear strain.</p></article>
-      <article><h2>Validation</h2><p>Three stress cases and one case per rosette type, each worked by hand first. The tables below feed the same inputs through the app's code and compare, tolerance ±0.05.</p></article>
-    </div>
-
+  <section id="validation" class="valview" aria-label="Validation against hand calculations" hidden>
+    <h1 class="lede">Validation against hand calculations</h1>
+    <p class="intro">Three stress cases and one case for each rosette type were worked by hand first (full working in <code>VALIDATION.md</code>). The tables feed the same inputs through the app's code, live in your browser, and compare them. Tolerance ±0.05. <b>Load on the bench</b> opens any case in Stress or Rosette mode.</p>
     <div id="valOut"></div>
   </section>
 
   <footer class="foot">
-    <span>Plane stress, isotropic, linear elastic. Tension positive, angles counter-clockwise from x.</span>
-    <button id="selfcheck" class="check" data-go="brief" title="Open the validation tables (3)"></button>
+    <span><b>Sign convention.</b> Tension positive. τ<sub>xy</sub> positive when it acts in +y on the +x face. Angles counter-clockwise from x, θ is the outward normal of the plane (x′). Plane stress, isotropic, linear elastic; any consistent stress unit works, labels show MPa.</span>
+    <button id="selfcheck" class="check" data-go="validation" title="Open the validation tables (3)"></button>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

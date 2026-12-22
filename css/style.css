@@ -183,19 +183,12 @@ svg .muted { fill: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 [hidden] { display: none !important; }
 
-/* ---------- brief (assignment view) ---------- */
-.brief { flex: 1; max-width: 1180px; width: 100%; margin: 0 auto; padding: var(--s6) var(--s5); }
-.kicker { font: 500 var(--t-xs) var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin: 0; }
-.brief .intro { color: var(--ink-2); max-width: 68ch; margin: 0 0 var(--s6); }
-.reqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s4); margin-bottom: var(--s7); }
-.reqs article { background: var(--surface); border: 1px solid var(--hair); border-radius: var(--r-lg); padding: var(--s4) var(--s5); }
-.reqs h2, .case h2 { font-size: var(--t-md); font-weight: 600; margin: 0 0 var(--s2); }
-.reqs p { color: var(--ink-2); font-size: var(--t-sm); margin: 0; }
-.link { margin-top: var(--s3); background: none; border: 0; padding: 0; min-height: 32px; color: var(--accent); cursor: pointer; display: inline-flex; gap: var(--s2); align-items: center; }
-.link:hover { text-decoration: underline; }
+/* ---------- validation view ---------- */
+.valview { flex: 1; max-width: 1180px; width: 100%; margin: 0 auto; padding: var(--s6) var(--s5); }
+.valview .intro { color: var(--ink-2); max-width: 68ch; margin: 0 0 var(--s6); }
 .sum { font: 500 var(--t-md) var(--mono); margin: 0 0 var(--s4); }
 .sum.ok { color: var(--ok); } .sum.bad { color: var(--danger); }
-.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--s4); }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: var(--s4); }
 .case { border: 1px solid var(--hair); border-radius: var(--r-lg); padding: var(--s4); min-width: 0; }
 .case header { display: flex; align-items: center; gap: var(--s3); }
 .case header h2 { margin: 0; flex: 1; }
@@ -212,7 +205,12 @@ svg .muted { fill: var(--ink-2); }
 button.check { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; min-height: 32px; }
 button.check:hover { color: var(--ink); text-decoration: underline; }
 @media (max-width: 760px) {
-  .brief { padding: var(--s5) var(--s4); }
+  .valview { padding: var(--s5) var(--s4); }
   .cases { grid-template-columns: 1fr; }
   .case header { flex-wrap: wrap; }
 }
+
+.valview .intro b { color: var(--ink); font-weight: 500; }
+code { font: 400 .9em var(--mono); background: var(--surface); padding: 1px 6px; border-radius: 4px; }
+.foot b { color: var(--ink); font-weight: 500; }
+.side .cap { margin: var(--s2) var(--s1) 0; }

@@ -42,7 +42,7 @@ let mode = 'stress';
 
 function readState() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (p.get('m') === 'rosette' || p.get('m') === 'brief') mode = p.get('m');
+  if (p.get('m') === 'rosette' || p.get('m') === 'validation') mode = p.get('m');
   for (const id of [...STRESS_IDS, ...ROS_IDS, ...POL_IDS]) if (p.has(id) && Number.isFinite(Number(p.get(id)))) $(id).value = p.get(id);
   if (p.get('r') === 'delta' || p.get('r') === 'rect') document.querySelector(`input[name=rtype][value=${p.get('r')}]`).checked = true;
 }
@@ -122,9 +122,15 @@ function drawElement(svg, theta, sxp, syp, txyp, tint) {
 
   el('line', { x1: 20, y1: cy, x2: 340, y2: cy, stroke: '#ffffff22', 'stroke-dasharray': '3 4' }, svg);
   el('line', { x1: cx, y1: 20, x2: cx, y2: 340, stroke: '#ffffff22', 'stroke-dasharray': '3 4' }, svg);
+  text(svg, 336, cy - 6, 'x', { class: 'muted', 'text-anchor': 'end' });
+  text(svg, cx + 6, 50, 'y', { class: 'muted' });
   const xa = P(160, 0);
   el('line', { x1: cx, y1: cy, x2: xa[0], y2: xa[1], stroke: '#ffffff55' }, svg);
   text(svg, xa[0] + 4, xa[1] - 4, "x′", { class: 'muted' });
+  if (Math.abs(theta) > 0.5) { // the θ arc from x to x′
+    const rr = 34, e = [cx + rr * c, cy - rr * s];
+    el('path', { d: `M ${cx + rr} ${cy} A ${rr} ${rr} 0 0 ${theta > 0 ? 0 : 1} ${e[0]} ${e[1]}`, fill: 'none', stroke: '#ffffff88' }, svg);
+  }
 
   const sq = [P(-h, -h), P(h, -h), P(h, h), P(-h, h)];
   el('polygon', { points: sq.map((p) => p.join(',')).join(' '), fill: tint, stroke: '#ffffffaa', 'stroke-width': 1 }, svg);
@@ -148,9 +154,9 @@ function drawElement(svg, theta, sxp, syp, txyp, tint) {
     const g = Math.sign(txyp), off = h + 2, hl = Math.min(L, 2 * h - 10) / 2;
     for (const [a, b] of [[[off, -g * hl], [off, g * hl]], [[-off, g * hl], [-off, -g * hl]], [[-g * hl, off], [g * hl, off]], [[g * hl, -off], [-g * hl, -off]]])
       arrow(svg, ...P(...a), ...P(...b), C.tau);
-    text(svg, 14, 346, `τx′y′ ${fmt(txyp, 1)}`, { style: `fill:${C.tau}` });
+    text(svg, 14, 346, `τx′y′ ${fmt(txyp, 1)} MPa`, { style: `fill:${C.tau}` });
   }
-  text(svg, 14, 24, `θ ${fmt(theta, 1)}°`, { class: 'muted' });
+  text(svg, 14, 24, `x′ at θ ${fmt(theta, 1)}° (CCW from x)`, { class: 'muted' });
 }
 
 function polariscope(s1, s2) {
@@ -183,7 +189,9 @@ function updateStress() {
     ['θ<sub>p1</sub>, x to σ<sub>1</sub>', fmt(r.thetaP1), '°'], ['θ<sub>p2</sub>, x to σ<sub>2</sub>', fmt(r.thetaP2), '°'], 'gap',
     ['τ<sub>max</sub> in plane', fmt(r.tauMax), 'MPa', 'big'], ['σ<sub>avg</sub> on that plane', fmt(r.avg), 'MPa'], ['θ<sub>s</sub>, plane of +τ<sub>max</sub>', fmt(r.thetaS), '°'], 'gap',
     [`σ<sub>x′</sub> at θ ${fmt(v.theta, 1)}°`, fmt(r.sxp), 'MPa'], ['τ<sub>x′y′</sub>', fmt(r.txyp), 'MPa'], ['σ<sub>y′</sub>', fmt(r.syp), 'MPa'],
+    ['Check: σ<sub>x′</sub> + σ<sub>y′</sub> = σ<sub>x</sub> + σ<sub>y</sub>', `${fmt(r.sxp + r.syp)} = ${fmt(v.sx + v.sy)}`, ''],
   ]);
+  $('elCap').textContent = 'Element at θ (x′ axis), counter-clockwise from x. Arrows show the actual direction of each stress, values in MPa.';
   $('mohrCap').textContent = 'σ to the right, τ positive downward, so the point turns 2θ the same way the element turns θ. Drag the white dot.';
   writeState();
 }
@@ -225,16 +233,17 @@ function updateRosette() {
   });
   drawMohr($('mohr'), { avg: q.avg * 1e6, R: q.R * 1e6, p1: 'ε₁', p2: 'ε₂', smax: 'γmax/2', xName: 'ε', yName: 'γ/2', pts });
   $('mohrCap').textContent = 'Mohr’s circle of strain in µε, γ/2 positive downward. Points a, b, c are the three gauges.';
-  drawRosetteScope($('element'), type, q);
+  drawRosetteScope($('element'), type, q, [v.ea, v.eb, v.ec]);
+  $('elCap').textContent = 'Gauges a, b, c on the part. ε₁ and ε₂ arrows show the principal strain directions, counter-clockwise from gauge a (the x axis).';
   $('read').innerHTML = dl([
-    ['ε<sub>1</sub>', ue(q.e1), 'µε', 'big'], ['ε<sub>2</sub>', ue(q.e2), 'µε', 'big'], ['θ<sub>p1</sub>, gauge a to ε<sub>1</sub>', fmt(q.thetaP1), '°'], ['γ<sub>max</sub>', ue(q.gammaMax), 'µε'], 'gap',
-    ['ε<sub>x</sub>', ue(q.ex), 'µε'], ['ε<sub>y</sub>', ue(q.ey), 'µε'], ['γ<sub>xy</sub>', ue(q.gxy), 'µε'], ['ε<sub>z</sub>', ue(q.ez), 'µε'], 'gap',
-    ['σ<sub>1</sub>', fmt(q.s1), 'MPa', 'big'], ['σ<sub>2</sub>', fmt(q.s2), 'MPa', 'big'], ['τ<sub>xy</sub>', fmt(q.txy), 'MPa'], ['G', fmt(q.G / 1000), 'GPa'],
+    ['ε<sub>1</sub>', ue(q.e1), 'µε', 'big'], ['ε<sub>2</sub>', ue(q.e2), 'µε', 'big'], ['θ<sub>p1</sub>, x to ε<sub>1</sub>', fmt(q.thetaP1), '°'], ['θ<sub>p2</sub>, x to ε<sub>2</sub>', fmt(q.thetaP2), '°'], ['γ<sub>max</sub> in plane', ue(q.gammaMax), 'µε'], 'gap',
+    ['ε<sub>x</sub>', ue(q.ex), 'µε'], ['ε<sub>y</sub>', ue(q.ey), 'µε'], ['γ<sub>xy</sub>, engineering shear', ue(q.gxy), 'µε'], ['ε<sub>z</sub>, out of plane', ue(q.ez), 'µε'], 'gap',
+    ['σ<sub>1</sub>', fmt(q.s1), 'MPa', 'big'], ['σ<sub>2</sub>', fmt(q.s2), 'MPa', 'big'], ['σ<sub>x</sub>', fmt(q.sx), 'MPa'], ['σ<sub>y</sub>', fmt(q.sy), 'MPa'], ['τ<sub>xy</sub>', fmt(q.txy), 'MPa'], ['τ<sub>max</sub> = (σ<sub>1</sub> − σ<sub>2</sub>)/2', fmt((q.s1 - q.s2) / 2), 'MPa'], ['G = E / 2(1+ν)', fmt(q.G / 1000), 'GPa'],
   ]);
   writeState();
 }
 
-function drawRosetteScope(svg, type, q) {
+function drawRosetteScope(svg, type, q, readings = []) {
   clear(svg);
   const cx = 180, cy = 185, Lg = 110;
   const P = (d, r) => [cx + r * Math.cos(d * DEG), cy - r * Math.sin(d * DEG)];
@@ -254,17 +263,19 @@ function drawRosetteScope(svg, type, q) {
     const t = P(a, Lg * 0.75 + 16);
     text(svg, t[0], t[1] + 5, lab, { 'text-anchor': 'middle', style: `fill:${col}` });
   });
-  text(svg, 14, 24, type === 'rect' ? '0 / 45 / 90°' : '0 / 60 / 120°', { class: 'muted' });
+  GAUGE_ANGLES[type].forEach((a, i) => text(svg, 14, 22 + i * 16, `${'abc'[i]} ${a}°: ${fmt(readings[i], 0)} µε`, { class: 'muted', 'font-size': 11 }));
+  text(svg, 14, 330, `ε₁ ${fmt(q.e1 * 1e6, 1)} µε at ${fmt(q.thetaP1, 1)}°`, { style: `fill:${C.sigma}`, 'font-size': 11 });
+  text(svg, 14, 346, `ε₂ ${fmt(q.e2 * 1e6, 1)} µε at ${fmt(q.thetaP2, 1)}°`, { style: `fill:${C.eps2}`, 'font-size': 11 });
 }
 
 // ---------- modes, keys, clipboard ----------
 function setMode(m) {
   mode = m;
   document.querySelectorAll('.modes button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)));
-  const brief = m === 'brief';
-  document.querySelector('.bench').hidden = brief;
-  $('brief').hidden = !brief;
-  if (brief) { history.replaceState(null, '', '#m=brief'); window.scrollTo(0, 0); return; }
+  const val = m === 'validation';
+  document.querySelector('.bench').hidden = val;
+  $('validation').hidden = !val;
+  if (val) { history.replaceState(null, '', '#m=validation'); window.scrollTo(0, 0); return; }
   document.querySelectorAll('[data-show]').forEach((s) => { s.hidden = s.dataset.show !== m; });
   $('element').setAttribute('aria-label', m === 'stress' ? 'Rotated element in a dark-field polariscope' : 'Rosette gauges and principal strain directions');
   refresh();
@@ -281,7 +292,7 @@ async function copy(str, msg) {
 }
 function snapshot() {
   const round = (o) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, typeof x === 'number' ? Number(x.toPrecision(6)) : x]));
-  if (mode === 'brief') return { mode, note: 'Open Stress or Rosette to copy results.' };
+  if (mode === 'validation') return { mode, note: 'Open Stress or Rosette to copy results.' };
   if (mode === 'stress' && lastStress) return { mode, units: 'MPa, degrees', input: lastStress.v, result: round(lastStress.r) };
   if (lastRos) {
     const q = lastRos.q, micro = ['ex', 'ey', 'gxy', 'avg', 'R', 'e1', 'e2', 'gammaMax', 'ez'];
@@ -321,7 +332,7 @@ document.addEventListener('keydown', (e) => {
   const k = e.key;
   if (k === '1') setMode('stress');
   else if (k === '2') setMode('rosette');
-  else if (k === '3') setMode('brief');
+  else if (k === '3') setMode('validation');
   else if ((k === '[' || k === ']' || k === '{' || k === '}') && mode === 'stress') {
     const step = (e.shiftKey ? 5 : 1) * (k === '[' || k === '{' ? -1 : 1);
     $('theta').value = Math.round(wrap90(Number($('theta').value) + step) * 10) / 10;
@@ -351,8 +362,8 @@ document.addEventListener('keydown', (e) => {
   s.classList.toggle('bad', pass !== total);
 })();
 
-// ---------- brief: the assignment view, live validation tables ----------
-(function renderBrief() {
+// ---------- validation: hand-worked cases run live ----------
+(function renderValidation() {
   const TOL = 0.05, micro = new Set(['ex', 'ey', 'gxy', 'e1', 'e2']);
   const names = { s1: 'σ₁', s2: 'σ₂', thetaP1: 'θp1', tauMax: 'τmax', sxp: 'σx′', syp: 'σy′', txyp: 'τx′y′',
     ex: 'εx', ey: 'εy', gxy: 'γxy', e1: 'ε₁', e2: 'ε₂' };
